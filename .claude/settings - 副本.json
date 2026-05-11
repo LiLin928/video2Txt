@@ -1,0 +1,7 @@
+{
+  "env": {
+    "ANTHROPIC_AUTH_TOKEN": "bce-v3/ALTAKSP-8GqDnL98bCgHcF0rztUq9/85daa50210e137eeb6c1ffac1964f6e8b94f0128",
+    "ANTHROPIC_BASE_URL": "https://qianfan.baidubce.com/anthropic/coding",
+    "ANTHROPIC_MODEL": "glm-5.1"
+  }
+}

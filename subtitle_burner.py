@@ -80,13 +80,13 @@ def burn_subtitles(
 
     force_style = ",".join(style_params)
 
-    # Windows 下 SRT 路径需转义冒号
-    srt_path_escaped = srt_path.replace(":", "\\:")
+    # Windows 下路径处理：反斜杠转正斜杠，冒号转义
+    srt_path_for_filter = srt_path.replace("\\", "/").replace(":", "\\:")
 
     cmd = [
         "ffmpeg",
         "-i", video_path,
-        "-vf", f"subtitles='{srt_path_escaped}':force_style='{force_style}'",
+        "-vf", f"subtitles='{srt_path_for_filter}':force_style='{force_style}'",
         "-c:a", "copy",
         "-y",
         output_path,

@@ -43,6 +43,25 @@ class Database:
         """)
         self.conn.commit()
 
+        # Migration: Add new columns if they don't exist
+        existing_columns = self.conn.execute(
+            "PRAGMA table_info(tasks)"
+        ).fetchall()
+        column_names = {col[1] for col in existing_columns}
+
+        migrations = [
+            ("subtitle_type", "TEXT DEFAULT 'soft'"),
+            ("subtitle_style", "TEXT DEFAULT 'simple'"),
+            ("subtitle_distance", "INTEGER DEFAULT 10"),
+            ("srt_path", "TEXT"),
+            ("hard_video_path", "TEXT"),
+        ]
+
+        for col_name, col_def in migrations:
+            if col_name not in column_names:
+                self.conn.execute(f"ALTER TABLE tasks ADD COLUMN {col_name} {col_def}")
+        self.conn.commit()
+
     def create_task(self, filename: str, video_path: str, subtitle_type: str = None,
                     subtitle_style: str = None, subtitle_distance: int = None) -> str:
         import uuid

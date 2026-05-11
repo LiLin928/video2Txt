@@ -1,0 +1,92 @@
+<h2>VideoTXT 前端页面设计方案</h2>
+<p class="subtitle">视频转文字工具 - 主页面布局</p>
+
+<div class="mockup">
+  <div class="mockup-header">主页面布局方案</div>
+  <div class="mockup-body">
+    <div class="options">
+      <div class="option" data-choice="a" onclick="toggleSelect(this)">
+        <div class="letter">A</div>
+        <div class="content">
+          <h3>单页式布局</h3>
+          <p>上传区 + 历史列表在同一页，简洁高效</p>
+          <div class="preview" style="background:#F0FDFA;padding:16px;border-radius:8px;margin-top:8px;">
+            <div style="display:flex;gap:16px;">
+              <div style="flex:1;background:white;padding:16px;border-radius:8px;border:2px dashed #0D9488;">
+                <div style="text-align:center;color:#134E4A;">📁 拖拽上传视频</div>
+                <div style="margin-top:8px;font-size:12px;color:#99F6E4;">支持: MP4, AVI, MKV</div>
+              </div>
+              <div style="flex:1;">
+                <div style="background:white;padding:12px;border-radius:8px;margin-bottom:8px;">
+                  <div style="font-weight:600;color:#134E4A;">历史记录</div>
+                </div>
+                <div style="background:white;padding:8px;border-radius:4px;border-left:3px solid #0D9488;margin-bottom:6px;">
+                  <div style="font-size:13px;">视频1.mp4 → 已完成</div>
+                </div>
+                <div style="background:white;padding:8px;border-radius:4px;border-left:3px solid #EA580C;margin-bottom:6px;">
+                  <div style="font-size:13px;">视频2.avi → 处理中 45%</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="option" data-choice="b" onclick="toggleSelect(this)">
+        <div class="letter">B</div>
+        <div class="content">
+          <h3>上下分区布局</h3>
+          <p>上方大上传区，下方完整历史表格，信息更丰富</p>
+          <div class="preview" style="background:#F0FDFA;padding:16px;border-radius:8px;margin-top:8px;">
+            <div style="background:white;padding:24px;border-radius:8px;border:2px dashed #0D9488;text-align:center;margin-bottom:16px;">
+              <div style="color:#134E4A;font-size:16px;">📁 拖拽或点击上传视频文件</div>
+              <button style="margin-top:12px;background:#0D9488;color:white;padding:8px 16px;border-radius:4px;">选择文件</button>
+            </div>
+            <div style="background:white;padding:12px;border-radius:8px;">
+              <div style="font-weight:600;color:#134E4A;margin-bottom:8px;">处理历史</div>
+              <table style="width:100%;font-size:12px;border-collapse:collapse;">
+                <tr style="background:#E8F1F4;">
+                  <td style="padding:8px;border:1px solid #99F6E4;">文件名</td>
+                  <td style="padding:8px;border:1px solid #99F6E4;">状态</td>
+                  <td style="padding:8px;border:1px solid #99F6E4;">时间</td>
+                  <td style="padding:8px;border:1px solid #99F6E4;">操作</td>
+                </tr>
+                <tr>
+                  <td style="padding:8px;border:1px solid #99F6E4;">meeting.mp4</td>
+                  <td style="padding:8px;border:1px solid #99F6E4;color:#0D9488;">✓ 完成</td>
+                  <td style="padding:8px;border:1px solid #99F6E4;">2024-01-15</td>
+                  <td style="padding:8px;border:1px solid #99F6E4;">下载</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="option" data-choice="c" onclick="toggleSelect(this)">
+        <div class="letter">C</div>
+        <div class="content">
+          <h3>侧边栏布局</h3>
+          <p>左侧导航/设置，右侧主内容区，适合功能扩展</p>
+          <div class="preview" style="background:#F0FDFA;padding:16px;border-radius:8px;margin-top:8px;">
+            <div style="display:flex;gap:12px;">
+              <div style="width:160px;background:#134E4A;padding:12px;border-radius:8px;color:white;">
+                <div style="font-weight:600;margin-bottom:12px;">VideoTXT</div>
+                <div style="padding:8px;background:#0D9488;border-radius:4px;margin-bottom:6px;">上传</div>
+                <div style="padding:8px;border-radius:4px;">历史</div>
+                <div style="padding:8px;border-radius:4px;margin-top:12px;border-top:1px solid #99F6E4;">设置</div>
+              </div>
+              <div style="flex:1;background:white;padding:16px;border-radius:8px;">
+                <div style="border:2px dashed #0D9488;padding:24px;text-align:center;border-radius:8px;">
+                  <div style="color:#134E4A;">上传视频文件</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.preview { font-family: Plus Jakarta Sans, sans-serif; }
+</style>
