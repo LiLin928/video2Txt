@@ -110,3 +110,88 @@ def test_process_task_handles_error(processor):
 
     task = processor.db.get_task(task_id)
     assert task["status"] == "failed"
+
+
+def test_process_task_generates_srt(processor):
+    task_id = processor.create_task("test.mp4")
+    processor.db.update_task(task_id, video_path="/fake/test.mp4")
+
+    with patch("processor.extract_audio") as mock_extract, \
+         patch("processor.transcribe_audio") as mock_transcribe, \
+         patch("processor.generate_srt") as mock_srt, \
+         patch("processor.generate_markdown") as mock_md:
+
+        mock_extract.return_value = "/fake/audio.wav"
+        mock_transcribe.return_value = {
+            "text": "你好",
+            "segments": [{"start": 0.0, "end": 5.0, "text": "你好"}],
+            "language": "zh",
+        }
+        mock_srt.return_value = "/results/test.srt"
+        mock_md.return_value = "# Result"
+
+        processor.process_task(task_id, subtitle_type="soft")
+
+    mock_srt.assert_called_once()
+    task = processor.db.get_task(task_id)
+    assert task["subtitle_type"] == "soft"
+    assert task["srt_path"].endswith("test.srt")
+
+
+def test_process_task_hard_subtitle_burns_video(processor):
+    task_id = processor.create_task("test.mp4")
+    processor.db.update_task(task_id, video_path="/fake/test.mp4")
+
+    with patch("processor.extract_audio") as mock_extract, \
+         patch("processor.transcribe_audio") as mock_transcribe, \
+         patch("processor.generate_srt") as mock_srt, \
+         patch("processor.burn_subtitles") as mock_burn, \
+         patch("processor.generate_markdown") as mock_md:
+
+        mock_extract.return_value = "/fake/audio.wav"
+        mock_transcribe.return_value = {
+            "text": "你好",
+            "segments": [{"start": 0.0, "end": 5.0, "text": "你好"}],
+            "language": "zh",
+        }
+        mock_srt.return_value = "/results/test.srt"
+        mock_burn.return_value = "/results/test_subtitled.mp4"
+        mock_md.return_value = "# Result"
+
+        processor.process_task(
+            task_id,
+            subtitle_type="hard",
+            subtitle_style="movie",
+            subtitle_distance=8,
+        )
+
+    mock_burn.assert_called_once()
+    task = processor.db.get_task(task_id)
+    assert task["subtitle_type"] == "hard"
+    assert task["subtitle_style"] == "movie"
+    assert task["subtitle_distance"] == 8
+    assert task["hard_video_path"].endswith("test_subtitled.mp4")
+
+
+def test_process_task_soft_subtitle_skips_burn(processor):
+    task_id = processor.create_task("test.mp4")
+    processor.db.update_task(task_id, video_path="/fake/test.mp4")
+
+    with patch("processor.extract_audio") as mock_extract, \
+         patch("processor.transcribe_audio") as mock_transcribe, \
+         patch("processor.generate_srt") as mock_srt, \
+         patch("processor.burn_subtitles") as mock_burn, \
+         patch("processor.generate_markdown") as mock_md:
+
+        mock_extract.return_value = "/fake/audio.wav"
+        mock_transcribe.return_value = {
+            "text": "你好",
+            "segments": [{"start": 0.0, "end": 5.0, "text": "你好"}],
+            "language": "zh",
+        }
+        mock_srt.return_value = "/results/test.srt"
+        mock_md.return_value = "# Result"
+
+        processor.process_task(task_id, subtitle_type="soft")
+
+    mock_burn.assert_not_called()

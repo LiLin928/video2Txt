@@ -5,6 +5,8 @@ from audio_extractor import extract_audio
 from transcriber import transcribe_audio
 from translator import translate_text
 from markdown_generator import generate_markdown
+from srt_generator import generate_srt
+from subtitle_burner import burn_subtitles
 
 
 class VideoProcessor:
@@ -25,11 +27,15 @@ class VideoProcessor:
         language_preference: str = "chinese_only",
         baidu_app_id: str = "",
         baidu_secret_key: str = "",
+        subtitle_type: str = "soft",
+        subtitle_style: str = "simple",
+        subtitle_distance: int = 10,
     ):
         try:
             self._do_process(
                 task_id, whisper_model, language_preference,
                 baidu_app_id, baidu_secret_key,
+                subtitle_type, subtitle_style, subtitle_distance,
             )
         except Exception as e:
             self.db.update_task(task_id, status="failed", stage=str(e))
@@ -41,6 +47,9 @@ class VideoProcessor:
         language_preference: str,
         baidu_app_id: str,
         baidu_secret_key: str,
+        subtitle_type: str,
+        subtitle_style: str,
+        subtitle_distance: int,
     ):
         task = self.db.get_task(task_id)
         video_path = task["video_path"]
@@ -73,8 +82,25 @@ class VideoProcessor:
                 )
             translated = True
 
-        # Step 4: 生成 Markdown
-        self.db.update_task(task_id, progress=80, stage="generating_markdown")
+        # Step 4: 生成 SRT 字幕
+        self.db.update_task(task_id, progress=65, stage="generating_srt")
+        srt_filename = f"{os.path.splitext(task['filename'])[0]}.srt"
+        srt_path = os.path.join(self.result_dir, srt_filename)
+        generate_srt(segments, srt_path)
+
+        # Step 5: 烧录硬字幕（如果需要）
+        hard_video_path = None
+        if subtitle_type == "hard":
+            self.db.update_task(task_id, progress=70, stage="burning_subtitles")
+            hard_video_filename = f"{os.path.splitext(task['filename'])[0]}_subtitled.mp4"
+            hard_video_path = os.path.join(self.result_dir, hard_video_filename)
+            burn_subtitles(
+                video_path, srt_path, hard_video_path,
+                preset=subtitle_style, bottom_distance=subtitle_distance,
+            )
+
+        # Step 6: 生成 Markdown
+        self.db.update_task(task_id, progress=85, stage="generating_markdown")
         metadata = {
             "filename": task["filename"],
             "language": source_lang,
@@ -95,6 +121,11 @@ class VideoProcessor:
             progress=100,
             result_path=result_path,
             source_lang=source_lang,
+            srt_path=srt_path,
+            hard_video_path=hard_video_path,
+            subtitle_type=subtitle_type,
+            subtitle_style=subtitle_style,
+            subtitle_distance=subtitle_distance,
             stage="done",
         )
 
