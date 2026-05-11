@@ -129,3 +129,100 @@ def test_settings_update(client):
 
     resp = client.get("/settings")
     assert resp.get_json()["whisper_model"] == "base"
+
+
+def test_upload_with_subtitle_options(client, tmp_path):
+    fake_video = tmp_path / "test.mp4"
+    fake_video.write_bytes(b"\x00" * 100)
+
+    with open(str(fake_video), "rb") as f:
+        resp = client.post(
+            "/upload",
+            data={
+                "file": (f, "test.mp4"),
+                "subtitle_type": "hard",
+                "subtitle_style": "movie",
+                "subtitle_distance": "8",
+            },
+            content_type="multipart/form-data",
+        )
+
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert "task_id" in data
+
+
+def test_download_srt(client, tmp_path):
+    fake_video = tmp_path / "test.mp4"
+    fake_video.write_bytes(b"\x00" * 100)
+
+    with open(str(fake_video), "rb") as f:
+        resp = client.post(
+            "/upload",
+            data={"file": (f, "test.mp4")},
+            content_type="multipart/form-data",
+        )
+    task_id = resp.get_json()["task_id"]
+
+    resp = client.get(f"/download/srt/{task_id}")
+    assert resp.status_code in [404, 400]
+
+
+def test_download_video_hard_subtitle(client, tmp_path):
+    fake_video = tmp_path / "test.mp4"
+    fake_video.write_bytes(b"\x00" * 100)
+
+    with open(str(fake_video), "rb") as f:
+        resp = client.post(
+            "/upload",
+            data={"file": (f, "test.mp4")},
+            content_type="multipart/form-data",
+        )
+    task_id = resp.get_json()["task_id"]
+
+    resp = client.get(f"/download/video/{task_id}")
+    assert resp.status_code in [404, 400]
+
+
+def test_history_includes_subtitle_fields(client, tmp_path):
+    fake_video = tmp_path / "test.mp4"
+    fake_video.write_bytes(b"\x00" * 100)
+
+    with open(str(fake_video), "rb") as f:
+        resp = client.post(
+            "/upload",
+            data={
+                "file": (f, "test.mp4"),
+                "subtitle_type": "soft",
+            },
+            content_type="multipart/form-data",
+        )
+
+    resp = client.get("/history")
+    data = resp.get_json()
+    assert len(data) >= 1
+    task = data[0]
+    assert "subtitle_type" in task
+    assert "srt_available" in task
+    assert "hard_video_available" in task
+
+
+def test_settings_includes_subtitle_defaults(client):
+    resp = client.get("/settings")
+    data = resp.get_json()
+    assert "default_subtitle_type" in data
+    assert "default_subtitle_style" in data
+    assert "default_subtitle_distance" in data
+
+
+def test_settings_update_subtitle_defaults(client):
+    resp = client.post("/settings", json={
+        "default_subtitle_type": "hard",
+        "default_subtitle_style": "movie",
+    })
+    assert resp.status_code == 200
+
+    resp = client.get("/settings")
+    data = resp.get_json()
+    assert data["default_subtitle_type"] == "hard"
+    assert data["default_subtitle_style"] == "movie"

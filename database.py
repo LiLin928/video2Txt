@@ -43,12 +43,14 @@ class Database:
         """)
         self.conn.commit()
 
-    def create_task(self, filename: str, video_path: str) -> str:
+    def create_task(self, filename: str, video_path: str, subtitle_type: str = None,
+                    subtitle_style: str = None, subtitle_distance: int = None) -> str:
         import uuid
         task_id = uuid.uuid4().hex[:8]
         self.conn.execute(
-            "INSERT INTO tasks (id, filename, video_path) VALUES (?, ?, ?)",
-            (task_id, filename, video_path),
+            """INSERT INTO tasks (id, filename, video_path, subtitle_type, subtitle_style, subtitle_distance)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (task_id, filename, video_path, subtitle_type, subtitle_style, subtitle_distance),
         )
         self.conn.commit()
         return task_id

@@ -16,9 +16,10 @@ class VideoProcessor:
         self.audio_dir = audio_dir
         self.result_dir = result_dir
 
-    def create_task(self, filename: str) -> str:
+    def create_task(self, filename: str, subtitle_type: str = None,
+                    subtitle_style: str = None, subtitle_distance: int = None) -> str:
         video_path = os.path.join(self.upload_dir, filename)
-        return self.db.create_task(filename, video_path)
+        return self.db.create_task(filename, video_path, subtitle_type, subtitle_style, subtitle_distance)
 
     def process_task(
         self,
