@@ -16,6 +16,10 @@ DEFAULT_SETTINGS = {
     "baidu_secret_key": "",
     "output_dir": RESULT_DIR,
     "language_preference": "chinese_only",
+    # 字幕配置
+    "default_subtitle_type": "soft",
+    "default_subtitle_style": "simple",
+    "default_subtitle_distance": "10",
 }
 
 
