@@ -91,7 +91,7 @@ class VideoProcessor:
         # Step 5: 烧录硬字幕（如果需要）
         hard_video_path = None
         if subtitle_type == "hard":
-            self.db.update_task(task_id, progress=70, stage="burning_subtitles")
+            self.db.update_task(task_id, progress=80, stage="burning_subtitles")
             hard_video_filename = f"{os.path.splitext(task['filename'])[0]}_subtitled.mp4"
             hard_video_path = os.path.join(self.result_dir, hard_video_filename)
             burn_subtitles(
