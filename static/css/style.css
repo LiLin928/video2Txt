@@ -269,3 +269,86 @@ body {
 }
 
 .empty-state p { font-size: 14px; }
+
+/* 字幕选项面板 */
+.subtitle-options {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.subtitle-options-header {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.subtitle-options-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.subtitle-option-group {
+  flex: 1;
+  min-width: 150px;
+}
+
+.subtitle-option-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-500);
+  margin-bottom: 4px;
+}
+
+.subtitle-option-group select {
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 6px;
+  font-size: 13px;
+  background: var(--white);
+  cursor: pointer;
+}
+
+.subtitle-option-group select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.subtitle-option-group select:disabled {
+  background: var(--gray-100);
+  cursor: not-allowed;
+}
+
+/* 字幕类型标签 */
+.subtitle-type-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.subtitle-type-soft {
+  background: #E0F2FE;
+  color: #0369A1;
+}
+
+.subtitle-type-hard {
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+/* 操作按钮组 */
+.action-buttons {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
