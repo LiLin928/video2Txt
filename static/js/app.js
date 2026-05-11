@@ -12,15 +12,27 @@ createApp({
       language_preference: 'chinese_only',
       baidu_app_id: '',
       baidu_secret_key: '',
+      default_subtitle_type: 'soft',
+      default_subtitle_style: 'simple',
+      default_subtitle_distance: '10',
     });
     const settingsSaved = ref(false);
     const allowedFormats = '.mp4,.avi,.mkv,.mov,.webm';
     let pollTimer = null;
 
+    // 字幕选项（上传时使用）
+    const subtitleOptions = reactive({
+      type: 'soft',
+      style: 'simple',
+      distance: '10',
+    });
+
     const stageLabels = {
       extracting_audio: '提取音频中...',
       speech_recognition: '识别语音中...',
       translating: '翻译文字中...',
+      generating_srt: '生成字幕中...',
+      burning_subtitles: '烧录字幕中...',
       generating_markdown: '生成文档中...',
       done: '处理完成',
       '': '准备中...',
@@ -33,12 +45,21 @@ createApp({
       failed: '失败',
     };
 
+    const subtitleTypeLabels = {
+      soft: '软字幕',
+      hard: '硬字幕',
+    };
+
     function stageLabel(stage) {
       return stageLabels[stage] || stage;
     }
 
     function statusLabel(status) {
       return statusLabels[status] || status;
+    }
+
+    function subtitleTypeLabel(type) {
+      return subtitleTypeLabels[type] || type || '软字幕';
     }
 
     function formatTime(ts) {
@@ -60,6 +81,9 @@ createApp({
     async function uploadFile(file) {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('subtitle_type', subtitleOptions.type);
+      formData.append('subtitle_style', subtitleOptions.style);
+      formData.append('subtitle_distance', subtitleOptions.distance);
 
       try {
         const resp = await fetch('/upload', { method: 'POST', body: formData });
@@ -118,6 +142,14 @@ createApp({
       window.open(`/download/${task.id}`, '_blank');
     }
 
+    async function downloadSrt(task) {
+      window.open(`/download/srt/${task.id}`, '_blank');
+    }
+
+    async function downloadVideo(task) {
+      window.open(`/download/video/${task.id}`, '_blank');
+    }
+
     async function deleteTask(taskId) {
       if (!confirm('确定删除此记录？')) return;
       try {
@@ -133,6 +165,10 @@ createApp({
         const resp = await fetch('/settings');
         const data = await resp.json();
         Object.assign(settings, data);
+        // 同步更新上传选项的默认值
+        subtitleOptions.type = data.default_subtitle_type || 'soft';
+        subtitleOptions.style = data.default_subtitle_style || 'simple';
+        subtitleOptions.distance = data.default_subtitle_distance || '10';
       } catch (err) {
         console.error('加载设置失败:', err);
       }
@@ -154,14 +190,18 @@ createApp({
       }
     }
 
+    onMounted(() => {
+      loadSettings();
+    });
+
     onUnmounted(() => { stopPolling(); });
 
     return {
       currentView, isDragging, currentTask, tasks, settings,
-      settingsSaved, allowedFormats,
-      stageLabel, statusLabel, formatTime,
+      settingsSaved, allowedFormats, subtitleOptions,
+      stageLabel, statusLabel, subtitleTypeLabel, formatTime,
       handleFileSelect, handleDrop, cancelTask,
-      loadHistory, downloadResult, viewResult, deleteTask,
+      loadHistory, downloadResult, viewResult, downloadSrt, downloadVideo, deleteTask,
       loadSettings, saveSettings,
     };
   },
