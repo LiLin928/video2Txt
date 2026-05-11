@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VideoTXT - 视频转文字</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+{% raw %}
+  <aside class="sidebar">
+    <div class="sidebar-logo">VideoTXT</div>
+    <nav class="sidebar-nav">
+      <button class="nav-item" :class="{ active: currentView === 'upload' }" @click="currentView = 'upload'">
+        <span>&#128249;</span> 上传
+      </button>
+      <button class="nav-item" :class="{ active: currentView === 'history' }" @click="loadHistory(); currentView = 'history'">
+        <span>&#128203;</span> 历史
+      </button>
+      <button class="nav-item" :class="{ active: currentView === 'settings' }" @click="loadSettings(); currentView = 'settings'">
+        <span>&#9881;</span> 设置
+      </button>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <!-- 上传视图 -->
+    <div v-if="currentView === 'upload'">
+      <div class="upload-zone"
+           :class="{ dragover: isDragging }"
+           @dragover.prevent="isDragging = true"
+           @dragleave="isDragging = false"
+           @drop.prevent="handleDrop"
+           @click="$refs.fileInput.click()">
+        <h3>拖拽视频文件到此处</h3>
+        <p>支持 MP4, AVI, MKV, MOV, WebM 格式</p>
+        <input type="file" ref="fileInput" :accept="allowedFormats" @change="handleFileSelect" style="display:none">
+      </div>
+
+      <!-- 进度面板 -->
+      <div v-if="currentTask" class="progress-panel">
+        <h3 style="font-size:16px; margin-bottom:8px;">{{ currentTask.filename }}</h3>
+        <div class="progress-bar-container">
+          <div class="progress-bar" :style="{ width: currentTask.progress + '%' }"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="stage-text">{{ stageLabel(currentTask.stage) }} ({{ currentTask.progress }}%)</span>
+          <button v-if="currentTask.status === 'processing'" class="cancel-btn" @click="cancelTask">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 历史视图 -->
+    <div v-if="currentView === 'history'">
+      <h2 style="font-size:20px; margin-bottom:20px;">历史记录</h2>
+      <div v-if="tasks.length === 0" class="empty-state">
+        <p>暂无处理记录</p>
+      </div>
+      <table v-else class="history-table">
+        <thead>
+          <tr>
+            <th>文件名</th>
+            <th>语言</th>
+            <th>状态</th>
+            <th>时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="task in tasks" :key="task.id">
+            <td>{{ task.filename }}</td>
+            <td>{{ task.source_lang || '-' }}</td>
+            <td>
+              <span class="status-badge" :class="'status-' + task.status">
+                {{ statusLabel(task.status) }}
+              </span>
+            </td>
+            <td>{{ formatTime(task.created_at) }}</td>
+            <td>
+              <button v-if="task.status === 'completed'" class="action-btn" @click="viewResult(task)">查看</button>
+              <button v-if="task.status === 'completed'" class="action-btn" @click="downloadResult(task)">下载</button>
+              <button class="action-btn danger" @click="deleteTask(task.id)">删除</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- 设置视图 -->
+    <div v-if="currentView === 'settings'">
+      <h2 style="font-size:20px; margin-bottom:20px;">设置</h2>
+      <div class="settings-form">
+        <div class="form-group">
+          <label>Whisper 模型</label>
+          <select v-model="settings.whisper_model">
+            <option value="tiny">tiny (39MB, 最快)</option>
+            <option value="base">base (74MB, 推荐)</option>
+            <option value="small">small (244MB, 较准)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>语言偏好</label>
+          <select v-model="settings.language_preference">
+            <option value="chinese_only">仅中文（不翻译）</option>
+            <option value="chinese_and_translate">中文 + 外语翻译</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>百度翻译 App ID</label>
+          <input type="text" v-model="settings.baidu_app_id" placeholder="输入百度翻译 App ID">
+        </div>
+        <div class="form-group">
+          <label>百度翻译 Secret Key</label>
+          <input type="password" v-model="settings.baidu_secret_key" placeholder="输入百度翻译 Secret Key">
+        </div>
+        <button class="save-btn" @click="saveSettings">保存设置</button>
+        <span v-if="settingsSaved" style="color:var(--primary); margin-left:12px; font-size:14px;">已保存</span>
+      </div>
+    </div>
+  </main>
+
+{% endraw %}
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
