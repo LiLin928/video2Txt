@@ -1,18 +1,20 @@
 import sqlite3
+import threading
 from datetime import datetime
 
 
 class Database:
     def __init__(self, db_path: str):
         self.db_path = db_path
-        self._conn = None
+        self._local = threading.local()
 
     @property
     def conn(self):
-        if self._conn is None:
-            self._conn = sqlite3.connect(self.db_path)
-            self._conn.row_factory = sqlite3.Row
-        return self._conn
+        if not hasattr(self._local, "conn") or self._local.conn is None:
+            conn = sqlite3.connect(self.db_path)
+            conn.row_factory = sqlite3.Row
+            self._local.conn = conn
+        return self._local.conn
 
     def init_db(self):
         self.conn.executescript("""
@@ -89,6 +91,6 @@ class Database:
         return self.conn.execute(sql, params)
 
     def close(self):
-        if self._conn:
-            self._conn.close()
-            self._conn = None
+        if hasattr(self._local, "conn") and self._local.conn:
+            self._local.conn.close()
+            self._local.conn = None
