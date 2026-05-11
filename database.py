@@ -29,7 +29,12 @@ class Database:
                 stage TEXT DEFAULT '',
                 current_segment TEXT DEFAULT '',
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                completed_at TIMESTAMP
+                completed_at TIMESTAMP,
+                subtitle_type TEXT DEFAULT 'soft',
+                subtitle_style TEXT DEFAULT 'simple',
+                subtitle_distance INTEGER DEFAULT 10,
+                srt_path TEXT,
+                hard_video_path TEXT
             );
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,

@@ -64,3 +64,26 @@ def test_settings(db):
 def test_get_setting_default(db):
     value = db.get_setting("nonexistent", "tiny")
     assert value == "tiny"
+
+
+def test_create_task_with_subtitle_options(db):
+    task_id = db.create_task("test.mp4", "/videos/test.mp4")
+    db.update_task(task_id, subtitle_type="hard", subtitle_style="movie", subtitle_distance=15)
+    task = db.get_task(task_id)
+    assert task["subtitle_type"] == "hard"
+    assert task["subtitle_style"] == "movie"
+    assert task["subtitle_distance"] == 15
+
+
+def test_update_task_srt_path(db):
+    task_id = db.create_task("test.mp4", "/videos/test.mp4")
+    db.update_task(task_id, srt_path="/results/test.srt")
+    task = db.get_task(task_id)
+    assert task["srt_path"] == "/results/test.srt"
+
+
+def test_update_task_hard_video_path(db):
+    task_id = db.create_task("test.mp4", "/videos/test.mp4")
+    db.update_task(task_id, hard_video_path="/results/test_subtitled.mp4")
+    task = db.get_task(task_id)
+    assert task["hard_video_path"] == "/results/test_subtitled.mp4"
