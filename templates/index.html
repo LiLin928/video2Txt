@@ -28,6 +28,37 @@
   <main class="main-content">
     <!-- 上传视图 -->
     <div v-if="currentView === 'upload'">
+      <!-- 字幕选项面板 -->
+      <div class="subtitle-options">
+        <div class="subtitle-options-header">字幕设置</div>
+        <div class="subtitle-options-row">
+          <div class="subtitle-option-group">
+            <label>字幕类型</label>
+            <select v-model="subtitleOptions.type">
+              <option value="soft">软字幕(SRT)</option>
+              <option value="hard">硬字幕(烧录)</option>
+            </select>
+          </div>
+          <div class="subtitle-option-group">
+            <label>样式预设</label>
+            <select v-model="subtitleOptions.style" :disabled="subtitleOptions.type === 'soft'">
+              <option value="simple">简约白字</option>
+              <option value="dark">黑底白字</option>
+              <option value="movie">电影风格</option>
+            </select>
+          </div>
+          <div class="subtitle-option-group">
+            <label>底部距离</label>
+            <select v-model="subtitleOptions.distance" :disabled="subtitleOptions.type === 'soft'">
+              <option value="8">8%</option>
+              <option value="10">10%</option>
+              <option value="15">15%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 上传区域 -->
       <div class="upload-zone"
            :class="{ dragover: isDragging }"
            @dragover.prevent="isDragging = true"
@@ -63,6 +94,7 @@
           <tr>
             <th>文件名</th>
             <th>语言</th>
+            <th>字幕类型</th>
             <th>状态</th>
             <th>时间</th>
             <th>操作</th>
@@ -73,15 +105,24 @@
             <td>{{ task.filename }}</td>
             <td>{{ task.source_lang || '-' }}</td>
             <td>
+              <span class="subtitle-type-badge" :class="'subtitle-type-' + task.subtitle_type">
+                {{ subtitleTypeLabel(task.subtitle_type) }}
+              </span>
+            </td>
+            <td>
               <span class="status-badge" :class="'status-' + task.status">
                 {{ statusLabel(task.status) }}
               </span>
             </td>
             <td>{{ formatTime(task.created_at) }}</td>
             <td>
-              <button v-if="task.status === 'completed'" class="action-btn" @click="viewResult(task)">查看</button>
-              <button v-if="task.status === 'completed'" class="action-btn" @click="downloadResult(task)">下载</button>
-              <button class="action-btn danger" @click="deleteTask(task.id)">删除</button>
+              <div class="action-buttons">
+                <button v-if="task.status === 'completed'" class="action-btn" @click="viewResult(task)">查看</button>
+                <button v-if="task.status === 'completed'" class="action-btn" @click="downloadResult(task)">下载MD</button>
+                <button v-if="task.status === 'completed' && task.srt_available" class="action-btn" @click="downloadSrt(task)">下载SRT</button>
+                <button v-if="task.status === 'completed' && task.hard_video_available" class="action-btn" @click="downloadVideo(task)">下载视频</button>
+                <button class="action-btn danger" @click="deleteTask(task.id)">删除</button>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -92,6 +133,7 @@
     <div v-if="currentView === 'settings'">
       <h2 style="font-size:20px; margin-bottom:20px;">设置</h2>
       <div class="settings-form">
+        <!-- Whisper 设置 -->
         <div class="form-group">
           <label>Whisper 模型</label>
           <select v-model="settings.whisper_model">
@@ -115,6 +157,35 @@
           <label>百度翻译 Secret Key</label>
           <input type="password" v-model="settings.baidu_secret_key" placeholder="输入百度翻译 Secret Key">
         </div>
+
+        <!-- 字幕默认设置 -->
+        <div style="margin-top:24px; padding-top:16px; border-top:1px solid var(--gray-200);">
+          <h4 style="font-size:14px; color:var(--gray-700); margin-bottom:16px;">字幕默认设置</h4>
+          <div class="form-group">
+            <label>默认字幕类型</label>
+            <select v-model="settings.default_subtitle_type">
+              <option value="soft">软字幕(SRT)</option>
+              <option value="hard">硬字幕(烧录)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>默认样式预设</label>
+            <select v-model="settings.default_subtitle_style">
+              <option value="simple">简约白字</option>
+              <option value="dark">黑底白字</option>
+              <option value="movie">电影风格</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>默认底部距离</label>
+            <select v-model="settings.default_subtitle_distance">
+              <option value="8">8%</option>
+              <option value="10">10%</option>
+              <option value="15">15%</option>
+            </select>
+          </div>
+        </div>
+
         <button class="save-btn" @click="saveSettings">保存设置</button>
         <span v-if="settingsSaved" style="color:var(--primary); margin-left:12px; font-size:14px;">已保存</span>
       </div>
